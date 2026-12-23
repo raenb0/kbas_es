@@ -7,6 +7,9 @@ getwd() #"C:/Users/rneugarten/Documents/Github/kbas_es"
 
 ## Load KBAs
 kbas <- vect("data/KBAsGlobal_2023_September_02_POL.shp")
+#kbas <- vect("data/KBAs_repaired.gpkg") #tried with version that I repaired in QGIS but made no difference
+plot(kbas)
+
 
 ## Load ES layer to harmonize projection
 setwd("C:/users/rneugarten/OneDrive - Wildlife Conservation Society/_WCS/GIS_WCS/EcosystemServices_ChaplinKramer/reprojected_resampled_Eckert2km")
@@ -28,12 +31,14 @@ r <- rast(extent_kbas, resolution = resolution)
 # Rasterize the SpatVector object
 # Specify the field to rasterize if the SpatVector has multiple attributes
 # Replace "field_name" with the actual attribute name or use NULL for default
-kbas@cpp[["names"]] #names include SitReCID, Region, Country, ISO3, etc.
+#kbas@cpp[["names"]] #names include SitReCID, Region, Country, ISO3, etc.
 kbas$value <- 1  # Add a new attribute with value 1 to the SpatVector
+
 tic()
 kba_rast <- rasterize(kbas, r, field = "value", background = 0)  # Replace "field_name" as needed
 toc()
-plot(kba_rast)
+
+plot(kba_rast) #note artifacts in northern and southern latitudes
 
 #now repeat to create the inverse
 kbas$value2 <-0
