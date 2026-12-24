@@ -552,7 +552,7 @@ for (i in seq_along(es_files)) run_random_test(i)
 # the tropics. This version moves them only within 1000 km, to ask whether KBAs
 # are above average FOR THEIR REGION. Remove the # to run it:
 
-# for (i in seq_along(es_files)) run_random_test(i, max_move_km = 1000)
+for (i in seq_along(es_files)) run_random_test(i, max_move_km = 1000)
 
 
 # 10. COMBINE THE TESTS -------------------------------------------------------
