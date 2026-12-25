@@ -756,8 +756,13 @@ if (!file.exists(realm_file)) {
   write.csv(realm, realm_file, row.names = FALSE)
 }
 realm <- read.csv(realm_file, colClasses = c(site_pid = "character"))
-k <- match(paste(chunks$part[match(sites$chunk, chunks$name)], sites$row), paste(realm$part, realm$row))
-if (anyNA(k) || any(realm$site_pid[k] != sites$site_pid)) stop("REALM does not line up with the sites")
+# Match on file number and row number, combined into one number
+k <- match(chunks$part[match(sites$chunk, chunks$name)] * 1e7 + sites$row, realm$part * 1e7 + realm$row)
+wrong <- which(is.na(k) | realm$site_pid[k] != sites$site_pid)
+if (length(wrong) > 0) {
+  print(head(cbind(sites[wrong, c("chunk", "row", "site_pid")], site_pid_in_realm = realm$site_pid[k[wrong]])))
+  stop("REALM does not line up with ", length(wrong), " sites (the first ones are shown above)")
+}
 sites$realm <- realm$realm[k]
 print(table(REALM = sites$realm, useNA = "ifany"))
 if (!all(sites$realm %in% c("Marine", "Terrestrial", "Coastal"))) {
@@ -803,7 +808,7 @@ for (side in c("land", "sea")) {
   if (file.exists(zone_frac_files[[side]])) { message(side, ": PA raster already made"); next }
   message("PA raster for ", side, " ...")
   dir.create(file.path(out_dir, paste0("PA_tiles_", side)), showWarnings = FALSE)
-  keep <- sites$realm != left_out[[side]]
+  keep <- !sites$realm %in% left_out[[side]]
   out  <- sites[!keep, ]
   use  <- sites[keep, ]
   files <- tiles$file
